@@ -20,7 +20,7 @@ export function StaffInviteModal({ onClose }: StaffInviteModalProps) {
       .then(async (response) => {
         const result = await response.json().catch(() => ({})) as { data?: StaffUser[]; error?: string };
         if (!response.ok || !result.data) throw new Error(result.error || "Could not load managers");
-        const availableManagers = result.data.filter((user) => user.role === "manager" && user.active);
+        const availableManagers = result.data.filter((user) => user.role !== "user" && user.active);
         setManagers(availableManagers);
         setReportingManagerId((current) => current || availableManagers[0]?.id || "");
       })
@@ -75,7 +75,7 @@ export function StaffInviteModal({ onClose }: StaffInviteModalProps) {
             {role === "user" && <label className="block text-sm font-medium text-slate-700">Reporting manager
               <select required value={reportingManagerId} onChange={(event) => setReportingManagerId(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3">
                 <option value="">Select manager</option>
-                {managers.map((manager) => <option key={manager.id} value={manager.id}>{manager.name} ({manager.email})</option>)}
+                {managers.map((manager) => <option key={manager.id} value={manager.id}>{manager.name} ({manager.email}){manager.role === "admin" ? " · Tenant Admin" : ""}</option>)}
               </select>
             </label>}
             {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
